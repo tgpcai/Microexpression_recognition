@@ -1,9 +1,10 @@
 import os
 import cv2
-import tensorflow as tf
+import tensorflow.compat.v1 as tf
 from utils import *
 
 EMOTIONS = ['angry', 'disgusted', 'fearful', 'happy', 'sad', 'surprised', 'neutral']
+tf.disable_eager_execution()
 
 
 def deepnn(x):

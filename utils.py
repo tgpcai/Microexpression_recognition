@@ -21,7 +21,7 @@ def load_data(data_file):
     # 添加维度，将faces从(35887,48,48)------>(35887,48,48,1)
     faces = np.expand_dims(faces, -1)
     # one-hot编码，把属于该类表情置1，其余为0，并转换为矩阵
-    emotions = pd.get_dummies(data['emotion']).as_matrix()
+    emotions = pd.get_dummies(data['emotion']).to_numpy()
     return faces, emotions
 
 
@@ -55,11 +55,11 @@ class DataSet(object):
 
     @property
     def num_examples(self):
-        return self.num_examples
+        return self._num_examples
 
     @property
     def epochs_completed(self):
-        self._epochs_completed
+        return self._epochs_completed
 
     # 批量获取训练数据
     def next_batch(self, batch_size,shuffle=True):
