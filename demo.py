@@ -1,13 +1,15 @@
+import os
 import cv2
 import numpy as np
 import sys
-import tensorflow as tf
+import tensorflow.compat.v1 as tf
 import PIL.Image as Image
 import matplotlib.pyplot as plt
 from model import *
 
 # 加载opencv自带的人脸识别器
-CASC_PATH = 'D:/Anaconda3/Lib/site-packages/cv2/data/haarcascade_frontalface_alt2.xml'
+tf.disable_eager_execution()
+CASC_PATH = os.path.join(cv2.data.haarcascades, 'haarcascade_frontalface_alt2.xml')
 cascade_classifier = cv2.CascadeClassifier(CASC_PATH)
 # 人脸七种微表情
 EMOTIONS = ['angry', 'disgusted', 'fearful', 'happy', 'sad', 'surprised', 'neutral']
@@ -44,7 +46,7 @@ def format_image(image):
     return image, face_coor
 
 
-def demo(modelPath, showBox=True):
+def demo(modelPath, showBox=True, emoji_dir=None):
     # 调用模型分析人脸微表情
 #    tf.reset_default_graph()
     face_x = tf.placeholder(tf.float32, [None, 2304])
@@ -61,12 +63,15 @@ def demo(modelPath, showBox=True):
 
     # feelings_facesy用来存储emojis表情
     feelings_faces = []
+    if emoji_dir is None:
+        emoji_dir = os.path.join(os.path.dirname(__file__), 'data', 'emojis')
+
     for index, emotion in enumerate(EMOTIONS):
         # imread函数(文件路径,读取方式)
         # cv2.IMREAD_COLOR：读入一副彩色图片；(1)返回三维矩阵，且为[120,120,3]
         # cv2.IMREAD_GRAYSCALE：以灰度模式读入图片；(0)返回二维矩阵，且为[120,120]
         # cv2.IMREAD_UNCHANGED：读入一幅图片，并包括其alpha通道(-1)返回三维矩阵，且为[120,120,4]
-        feelings_faces.append(cv2.imread('D:/Dict/Facial-Expression-Recognition-master/data/emojis/' + emotion + '.png', 1))
+        feelings_faces.append(cv2.imread(os.path.join(emoji_dir, f'{emotion}.png'), 1))
 
     # 获取笔记本的摄像头，
     video_captor = cv2.VideoCapture(0)
